@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>泥人张 · 云上工坊 · 津门手记</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap bar">
+<a class="brand" href="#home"><b class="seal">泥</b>泥人张<span>云上工坊</span></a>
+<nav><a class="on" href="#home">首页</a><a href="#craft">工艺体验</a><a href="#exhibit">彩塑展厅</a><a href="#history">非遗故事</a><button onclick="gallery()">我的作品</button></nav>
+<div class="actions"><button id="music" aria-label="开启音乐" title="开启音乐"><svg viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></svg></button>
+<button class="ask" onclick="chat()"><i class="avatar"></i>问问泥师傅</button></div>
+</div></header>
+<main id="home">
+<section class="hero"><div class="wrap intro">
+<div class="tag">国家级非物质文化遗产</div>
+<h1>泥人张<small>天津彩塑</small></h1>
+<div class="poem">一双巧手，捏尽人间百态</div>
+<p>从一捧泥土到一尊彩塑，跟着 3D 轮廓捏塑、刻画与上色。</p>
+<div class="buttons"><button class="primary" onclick="choose()">从一团泥开始 <span>⟶</span></button>
+<button class="story" onclick="inspectHero()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>赏析作品</button></div>
+</div><div class="caption">年年有余<b>津</b></div><div class="switch"><button aria-label="上一件" onclick="hero(current-1)">←</button><div id="dots"></div><button aria-label="下一件" onclick="hero(current+1)">→</button></div></section>
+<section class="wrap process" id="craft"><div class="heading"><h2>工艺体验</h2><span>五道工序，塑一份匠心</span><button onclick="guide()">体验指南 <em>?</em></button></div><div id="steps"></div><div class="portal"><a href="#tryout">新手实做　·　看前后对比 ↗</a><a href="#making">真实工艺与线上步骤有什么不同？ ↗</a></div></section>
+
+<section id="exhibit"><div class="wrap"><div class="heading"><h2>彩塑展厅</h2><span>三款教学题材</span><a class="chip" href="#collection">历代名作 ↗</a><button onclick="quiz()">识艺小考 ↗</button></div>
+<div class="exhibition"><div id="display"></div><div class="notes"><div id="tabs" class="row"></div><div id="detail"></div></div></div></div></section>
+<section class="wrap chronicles"><div class="heading"><h2>非遗故事</h2><span>从津门街巷到今天的工坊</span><button onclick="story()">阅读全文 ↗</button></div><div class="portal archiveLinks"><a href="#history">津门往事 ↗</a><a href="#masters">六代传人 ↗</a><a href="#collection">12 件名作 ↗</a></div><div class="dates">
+<article><small>清 · 道光年间</small><h3>街头百态入掌心</h3>天津艺人张明山善塑人物，得名“泥人张”。戏台上的角色与街头的百姓，都是观察神态的好老师。</article>
+<article><small>20 世纪中叶</small><h3>手艺走进课堂</h3>第三代传人张景祜参与美术院校教学，天津也建立了泥人张彩塑工作室，更多年轻人得以跟师学艺。</article>
+<article><small>2006 年</small><h3>津门彩塑入选非遗</h3>泥塑（天津泥人张）列入首批国家级非物质文化遗产名录。今天，不妨从身边人的一个表情开始观察。</article>
+</div></section></main>
+<footer>泥人张 · 云上工坊　 /　非遗文化互动体验原型　 <button onclick="about()">资料与说明</button></footer>
+<dialog id="modal"></dialog><dialog id="helper"></dialog>
+<script src="three.min.js"></script><script src="app.js"></script><script src="clay.js"></script><script src="hall.js"></script></html>
