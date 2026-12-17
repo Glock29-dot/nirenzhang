@@ -860,6 +860,7 @@ let gesture=null,lastStamp=0
 canvas.oncontextmenu=e=>e.preventDefault()
 canvas.onpointerdown=e=>{
  if(!active)return
+ if(film)film.manual=true
  canvas.setPointerCapture(e.pointerId)
  pointers.set(e.pointerId,[e.clientX,e.clientY])
  if(pointers.size>1){complete();gesture='pinch';return}
@@ -915,6 +916,7 @@ function finish(e){
 canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=finish
 canvas.onpointerleave=()=>{ring.visible=false;ghost.visible=twin.visible=false;draw()}
 canvas.onwheel=e=>{
+ if(film)film.manual=true
  e.preventDefault()
  const b=canvas.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2
  const before=screenVector(x,y)
@@ -946,7 +948,7 @@ function message(text){if($('#feedback'))$('#feedback').textContent=text}
 function schedule(){dirty=true;clearTimeout(timer);timer=setTimeout(cache,550)}
 function cache(){
  clearTimeout(timer)
- if(!dirty||!active)return
+ if(film||!dirty||!active)return
  if(stroke){schedule();return}
  dirty=false;draft=snapshot()
  storing=record('draft',draft).then(()=>{if($('#saved'))$('#saved').textContent='草稿已保存'}).catch(()=>{if($('#saved'))$('#saved').textContent='仅本次会话可用'})
@@ -1234,11 +1236,11 @@ function stage(j){lesson(lessons.findIndex(v=>v[0]===j))}
 const observer=new ResizeObserver(resize)
 function close(){
  if(!active)return
- dirty=true
+ if(film){cancelAnimationFrame(film.id);film=null;dirty=false}else dirty=true
  complete();cache();clearInterval(drying);ghost.visible=twin.visible=false;if(window.speechSynthesis)speechSynthesis.cancel();pointers.clear();observer.disconnect();active=false;dispose()
 }
 modal.addEventListener('close',close)
-function open(i=1,t=0,v=null){
+function open(i=1,t=0,v=null,watch=false){
  close()
  try{initialize()}catch(err){
  console.error(err);openBox('暂时无法启动三维工坊','<p>当前浏览器的 WebGL 不可用。请在启用硬件加速的新版 Edge 或 Chrome 中打开。</p>');return
@@ -1254,6 +1256,7 @@ function open(i=1,t=0,v=null){
  $('#viewport').prepend(canvas);canvas.setAttribute('aria-label','可旋转和捏塑的三维泥坯')
  $('.atelier .top h2').textContent='三维工坊 · '+(subtitles[t])
  initField(v);home()
+ if(watch){playClay();return}
  if(v)load(v)
  surface();panel();resize();if(!v)focusView();observer.observe($('#viewport'))
  $('#pivot').onclick=()=>{if(tool==='orbit')setupLesson();else select('orbit')}
@@ -1274,9 +1277,10 @@ async function choose(i=0){
  openBox('挑一件参考，从一团泥开始',`<div class="row shelf"><span>${'14 步立体示范 · 实时比对泥坯'}</span>${draft?'<button class="chip" id="continue3">继续上次的作品 →</button>':''}</div>
  <div class="choices">${[0,1,2].map(j=>{let k=(current+j)%3;return `<button data-choice="${k}"><div class="figure" data-theme="${k}"></div><h2>${subtitles[k]}</h2><p>${themes[k].wish}</p><span>跟着做 ⟶</span></button>`}).join('')}</div>
 
- <button id="free3"><b>自由泥塑</b><span>不指定题材，也可以跟随泥师傅练习。</span><strong>自由创作 →</strong></button>
- <small>三维示范只作对照，泥坯须亲手塑造。新建会替换草稿，收藏会保留。</small>`,true)
+ <button id="watchChoice">▶ 看泥师傅从头做一遍</button><button id="free3"><b>自由泥塑</b><span>不指定题材，也可以跟随泥师傅练习。</span><strong>自由创作 →</strong></button>
+ <small>观看示范不影响草稿。新建会替换草稿，收藏会保留。</small>`,true)
  document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>open(0,+b.dataset.choice))
+ $('#watchChoice').onclick=()=>open(0,current,null,true)
  $('#free3').onclick=()=>open(0,3)
  if($('#continue3'))$('#continue3').onclick=()=>open(draft.phase,draft.subject,draft)
 }
@@ -1299,6 +1303,151 @@ function answer(q){
  if(/寓意/.test(q))return themes[subject]?.notes[2][4]||'从日常生活里挑一件你喜欢的东西，放在泥人怀里。'
  if(/收藏|下载|保存/.test(q))return '题款时可以收藏三维作品、导出 GLB 模型或当前角度的作品卡。'
 }
+let film=null
+const movieStyle=document.createElement('style')
+movieStyle.textContent=`
+.buttons{flex-wrap:wrap;row-gap:8px}
+#watchClay,#watchChoice{color:#962d1b;border:1px solid #b26848;background:#fff9eaeb;border-radius:40px;padding:10px 18px;font-weight:600}
+#watchChoice{margin:12px 0}
+.movie #compare3,.movie #bar3,.movie .angles,.movie .foot3,.movie #dimensions{display:none!important}
+.movie #tools3{gap:14px;padding:10px}
+.movie #tools3>*{flex-shrink:0}
+.movie #tools3 button,.movie select{border:1px solid #d5c1a6;background:#fff9ef;color:#523520;border-radius:24px;padding:8px 13px;font:inherit;cursor:pointer}
+.movie #tools3 .hot{background:#9d3522;color:white;border-color:#9d3522}
+.movie #tools3 .lineup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.movie #tools3 .lineup>*{flex:1;padding:8px 4px;font-size:14px;white-space:nowrap}
+.movie #tools3 h3{font:32px brush;margin:0}
+.movie #tools3 p{line-height:1.75;margin:0;color:#644c36;min-height:3.5em}
+.movie #tools3 small{color:#855738}
+.movie #progressClay{width:100%;accent-color:#9d3522;cursor:pointer}
+.movie #tools3 [aria-pressed=true]{color:#fff;background:#28695c;border-color:#28695c}
+.movie #chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.movie #chapters button{font-size:14px;padding:6px}
+@media(max-width:850px){.movie #tools3{gap:7px;padding:8px 0}.movie #tools3 h3{font-size:24px}.movie #tools3 p{font-size:14px}.movie #viewport{height:40dvh;min-height:230px}.movie #tools3 .lineup>*{font-size:13px}.buttons #watchClay{padding:0 10px}}
+`
+document.head.append(movieStyle)
+$('.hero .buttons .primary').insertAdjacentHTML('afterend','<button id="watchClay">▶ 看师傅示范</button>')
+$('#watchClay').onclick=()=>open(0,current,null,true)
+function playClay(){
+ modal.classList.add('movie')
+ $('.atelier .top h2').textContent='泥师傅示范 · '+subtitles[subject]
+ tool='orbit';layer='mine';dirty=false;clearTimeout(timer)
+ const f=film={step:-1,playing:true,elapsed:0,last:0,id:0,raw:field.slice(),manual:false}
+ const seconds=[3,3,4,3,4,3,4,3,4,4,3,5,5,9]
+ const notes=['先揉匀泥料，收平表面，给泥团留一个稳当的底。','掌根托住下半部，向上提泥，收出肩膀。','贴上圆头坯，让下巴略微向前探。','从颈窝向两肩抹开，把两团泥接顺。','沿肩向下盘泥条，再把手腕弯向胸前。','向两侧按出膝头，两只脚丫朝前。',giftSteps[subject],'鼻尖只添一小点泥，两耳贴着脸颊捏薄。','眉弓轻挑，嘴角上扬，笑意就出来了。','添上发饰，收细衣褶，再修怀中物件的纹样。','放在阴凉通风处慢慢干透。这里加快了时间。','先铺衣裤与肤色，让大块颜色相互衬托。','描眉眼，染红脸颊，再用细笔提亮纹样。','转一圈看神态和衣纹。喜欢这个样子，可以接手题款或继续修改。']
+ $('#tools3').innerHTML=`<div class="lineup">${subtitles.slice(0,3).map((s,i)=>'<button data-film="'+i+'" aria-pressed="'+(i===subject)+'">'+s+'</button>').join('')}</div>
+ <small id="sceneNo"></small><h3 id="sceneName"></h3><p id="sceneNote"></p>
+ <input type="range" aria-label="示范进度" id="progressClay" min="0" max="1400" value="0">
+ <div class="lineup"><button id="playClay" class="hot">暂停</button><button id="againClay">重播</button><select aria-label="播放速度" id="rateClay"><option value=".5">慢放</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select><button id="spinClay">复位</button></div>
+ <div id="chapters">${['揉泥','塑形','刻画','阴干','彩绘','成品'].map((s,i)=>'<button data-jump="'+[0,1,7,10,11,13][i]+'">'+s+'</button>').join('')}</div>
+ <button id="takeClay">从这里接手捏塑 →</button><small>拖动转台看细节，滚轮或双指缩放。观看不会改动草稿。</small>`
+ const range=$('#progressClay'),play=$('#playClay'),rate=$('#rateClay')
+ function setup(n){
+ const before=f.step
+ f.step=state.lesson=n;phase=lessons[n][0];state.dry=n>10
+ $('#sceneNo').textContent='泥师傅手记　/　'+String(n+1).padStart(2,'0')+' · 14'
+ $('#sceneName').textContent=n===13?'彩塑初成':lessons[n][1]
+ $('#sceneNote').textContent=notes[n]
+ $('#takeClay').textContent=n===13?'为成品题款留念 →':'从这里接手捏塑 →'
+ document.querySelectorAll('[data-jump]').forEach((b,i)=>b.setAttribute('aria-pressed',i===phase))
+ if(n>=11&&before>=11)return
+ if(n<10){
+ if(!n)scratch.set(f.raw)
+ else{if(before!==n-1)buildDemo(n-1);scratch.set(targetField)}
+ level=n;buildDemo(n)
+ f.changed=[]
+ for(let i=0;i<G;i++)if(scratch[i]!==targetField[i])f.changed.push(i)
+ field.set(scratch)
+ }else{
+ level=9;buildDemo(9);field.set(targetField);rebuild()
+ if(n>=11){
+ const {position:q,color:c}=shape.geometry.attributes
+ f.final=new Float32Array(c.array.length);f.base=f.final.slice();f.timing=new Float32Array(q.count)
+ const col=new C()
+ for(let i=0;i<q.count;i++){
+ const x=q.getX(i),y=q.getY(i),z=q.getZ(i),id=regionMap[regionAt(x,y,z)]
+ col.setHex(refColor(x,y,z)).toArray(f.final,i*3)
+ if((y>2.1&&y<2.91&&z>.47&&Math.abs(x)<.76)||id===8||id===13)col.setHex(0xf0b486)
+ else if(y<1.85&&col.r>.72&&col.g>.44&&col.b<.21)col.setHex([0xb53223,0x287d71,0x233961][subject])
+ col.toArray(f.base,i*3)
+ f.timing[i]=clamp((y+.12*Math.sin(x*7+z*4))/4.3,0,.9)
+ }
+ }
+ }
+ }
+ function render(n,t){
+ if(n!==f.step)setup(n)
+ const u=clamp(t*1.15,0,1),s=u*u*(3-2*u)
+ if(n<10){
+ for(let j=0;j<f.changed.length;j++){
+ const i=f.changed[j],a=scratch[i],b=targetField[i]
+ if(!s||s===1){field[i]=s?b:a;continue}
+ const y=(Math.floor(i/N)%N-bottom)*cell,x=(i%N-mid)*cell,z=(Math.floor(i/L)-mid)*cell
+ if(n===1&&a<b){field[i]=a+(b-a)*s;continue}
+ if(n===2||n===1||n===6){
+ const cap=n===2?Math.hypot(x,(y-1.77-.815*s)*1.078,z-.035)-1.18*s:n===1?Math.hypot(x,(y-.88-.41*s)*1.08,z)-(.9+.24*s):z-.36-1.54*s
+ field[i]=Math.max(b,Math.min(a,cap))
+ }else{
+ const order=n===4?(.55*(1.8-y)+.45*z)/1.22:n===5?Math.abs(x)/1.55:n===8?(x+.75)/1.5:n===9?y/4:0
+ const w=order?clamp((s-.58*clamp(order,0,1))/.42,0,1):s
+ field[i]=a+(b-a)*w
+ }
+ }
+ rebuild()
+ }else if(n===10){
+ const c=new C('#be865d').lerp(new C('#e1b990'),s),attr=shape.geometry.attributes.color
+ for(let i=0;i<attr.count;i++)attr.setXYZ(i,c.r,c.g,c.b)
+ attr.needsUpdate=true;state.dry=s===1
+ }else if(n<13||!f.finished){
+ const attr=shape.geometry.attributes.color,a=attr.array,dry=new C('#e1b990').toArray()
+ for(let i=0;i<attr.count;i++){
+ const w=n===13?1:clamp((u-f.timing[i])/.1,0,1)
+ for(let j=0;j<3;j++){const k=i*3+j;a[k]=n===11?dry[j]*(1-w)+f.base[k]*w:f.base[k]*(1-w)+f.final[k]*w}
+ }
+ attr.needsUpdate=true
+ }
+ f.finished=n===13
+ if(!f.manual){
+ const h=clamp((n+t-1.8)/1.15,0,1),face=n>=7&&n<=9?Math.min(1,n+t-7,10-n-t):0
+ target.set(0,1.04+.84*h+.73*face,0)
+ zoom=1.39-.4*h+.65*face
+ yaw=n===13?2*pi*(t*t*(3-2*t)):.36*Math.sin((n+t)*1.38)*(n===12?1-t:1)
+ pitch=.16-.09*face;view()
+ }else draw()
+ range.value=(n+t)*100
+ }
+ function running(on){f.playing=on;play.textContent=on?'暂停':+range.value===1400?'再看一次':'继续';f.last=performance.now();cancelAnimationFrame(f.id);if(on)f.id=requestAnimationFrame(tick)}
+ function seek(v){f.elapsed=v;const n=Math.min(13,Math.floor(v));render(n,v-n);running(f.playing&&v<14)}
+ function tick(now){
+ if(f!==film||!f.playing)return
+ const n=f.step
+ const dt=clamp(now-f.last,0,300)*Number(rate.value)/1000
+ f.last=now
+ f.elapsed=Math.min(n+1,f.elapsed+dt/seconds[n])
+ render(n,f.elapsed-n)
+ if(f.elapsed>=14){running(false);return}
+ if(f.elapsed>=n+1)render(n+1,0)
+ f.id=requestAnimationFrame(tick)
+ }
+ play.onclick=()=>{if(f.elapsed>=14){f.manual=false;seek(0)}running(!f.playing)}
+ $('#againClay').onclick=()=>{f.manual=false;seek(0);running(true)}
+ $('#spinClay').onclick=()=>{f.manual=false;seek(f.elapsed)}
+ range.oninput=()=>{running(false);seek(+range.value/100)}
+ document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{f.manual=false;seek(+b.dataset.jump)})
+ document.querySelectorAll('[data-film]').forEach(b=>b.onclick=()=>open(0,+b.dataset.film,null,true))
+ $('#takeClay').onclick=async()=>{
+ running(false);await ready
+ if(film!==f||draft&&!confirm('接手会替换当前草稿，已收藏的作品会保留。继续吗？'))return
+ if(phase>=4){
+ const attr=shape.geometry.attributes.color,c=new C()
+ for(let i=0;i<attr.count;i++)inkMap.set(pointKeys[i],c.fromBufferAttribute(attr,i).getHex())
+ }
+ const v=snapshot();open(phase,subject,v)
+ }
+ resize();observer.observe($('#viewport'));seek(0);running(true)
+}
+
+
 return {open,choose,gallery,guide,answer,active:()=>active}
 })()
 
