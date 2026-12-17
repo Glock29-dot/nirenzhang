@@ -63,7 +63,7 @@ function filter(tag){
 }
 function view(i){
  const [name,m,key,tag,heading,text]=works[i],person=people[m],seq=list.includes(i)?list:works.map((_,j)=>j),index=seq.indexOf(i)
- openBox(name,`<div class="artView"><button class="zoomArt" title="点击放大或还原">${pic(key,name)}</button><div><small>${person[2]}　·　${person[0]}　/　${tag}</small><h3>${heading}</h3><p>${text}</p><p>${src(person[8],'原图与资料')}</p><button class="chip" onclick="modal.close();location.hash='master${m}'">认识${person[0]} ↗</button><p>点击图片放大，再点一次还原。</p></div></div><div class="row shelf"><button onclick="hall.view(${seq[(index+seq.length-1)%seq.length]})">← 上一件</button><span>${index+1} / ${seq.length}</span><button onclick="hall.view(${seq[(index+1)%seq.length]})">下一件 →</button></div>`,true)
+ openBox(name,`<div class="artView"><button class="zoomArt" title="点击放大或还原">${pic(key,name)}</button><div><small>${person[2]}　·　${person[0]}　/　${tag}</small><h3>${heading}</h3><p>${text}</p>${i<6?'<p><button class="chip" onclick="present('+i+')">进入三维赏析 ↗</button></p>':''}<p>${src(person[8],'原图与资料')}</p><button class="chip" onclick="modal.close();location.hash='master${m}'">认识${person[0]} ↗</button><p>点击图片放大，再点一次还原。</p></div></div><div class="row shelf"><button onclick="hall.view(${seq[(index+seq.length-1)%seq.length]})">← 上一件</button><span>${index+1} / ${seq.length}</span><button onclick="hall.view(${seq[(index+1)%seq.length]})">下一件 →</button></div>`,true)
  $('.zoomArt').onclick=()=>$('.artView').classList.toggle('enlarged')
 }
 filter('全部')
