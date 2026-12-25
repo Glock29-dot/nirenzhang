@@ -729,7 +729,7 @@ function complete(){
  }
  undo.push(op);redo.length=0
  while(undo.length>35||undo.length>1&&undo.reduce((n,o)=>n+(o.keys?.length||0)*8+(o.inks?.size||0)*40,0)>76000000)undo.shift()
- state.count++
+ state.count++; if(!film&&!modal.classList.contains('movie'))window.practice?.hit(({knead:'揉压',add:'接泥',coil:'接泥',smooth:'抹平',up:'堆泥',down:'压凹',move:'拖拽',cut:'刻线',ridge:'起脊',match:'敷彩',brush:'敷彩'})[s.mode]||(['揉压','随形','细刻','','敷彩'][phase]))
  state.log.push({paired:s.paired,mode:s.mode,lesson:state.lesson,x:s.contact?.x||0,y:s.contact?.y||0,height:box.max.y})
  if(phase<3)state.dry=false
  schedule();coachFeedback()
@@ -1197,7 +1197,7 @@ function panelCoach(){
  $('#ask3').onclick=chat
  if($('#how'))$('#how').onclick=()=>{setupLesson();focusView(l===7||l===8||l===12);coachPoint()}
  $('#observe').onclick=()=>{
- helper.innerHTML=`<div class="top"><h2>观察 · ${subtitles[subject]}</h2><button onclick="helper.close()">×</button></div><div class="figure" style="border-radius:16px" data-theme="${subject===3?0:subject}"></div><p>${lessonText()}</p><small>图为造型参考，关闭后继续自己的作品。</small>`
+ helper.innerHTML=`<div class="top"><h2>观察 · ${subtitles[subject]}</h2><button onclick="helper.close()">×</button></div><div class="figure" style="border-radius:16px" data-theme="${subject===3?0:subject}"></div><p>${lessonText()}</p>${shapeClue(subject,l)}<small>图为造型参考，关闭后继续自己的作品。</small>`
  helper.showModal()
  }
  $('#read3').onclick=()=>{
@@ -1275,11 +1275,11 @@ window.addEventListener('pagehide',cache)
 async function choose(i=0){
  await ready
  openBox('挑一件参考，从一团泥开始',`<div class="row shelf"><span>${'14 步立体示范 · 实时比对泥坯'}</span>${draft?'<button class="chip" id="continue3">继续上次的作品 →</button>':''}</div>
- <div class="choices">${[0,1,2].map(j=>{let k=(current+j)%3;return `<button data-choice="${k}"><div class="figure" data-theme="${k}"></div><h2>${subtitles[k]}</h2><p>${themes[k].wish}</p><span>跟着做 ⟶</span></button>`}).join('')}</div>
+ <div class="choices">${[0,1,2].map(j=>{let k=(current+j)%3;return `<button data-choice="${k}"><div class="figure" data-theme="${k}"></div><h2>${subtitles[k]}</h2><p>${themes[k].wish}</p><span>看故事，挑造型 ⟶</span></button>`}).join('')}</div>
 
  <button id="watchChoice">▶ 看泥师傅从头做一遍</button><button id="free3"><b>自由泥塑</b><span>不指定题材，也可以跟随泥师傅练习。</span><strong>自由创作 →</strong></button>
  <small>观看示范不影响草稿。新建会替换草稿，收藏会保留。</small>`,true)
- document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>open(0,+b.dataset.choice))
+ document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>shapeStory(+b.dataset.choice))
  $('#watchChoice').onclick=()=>open(0,current,null,true)
  $('#free3').onclick=()=>open(0,3)
  if($('#continue3'))$('#continue3').onclick=()=>open(draft.phase,draft.subject,draft)

@@ -23,7 +23,7 @@ for(const box of [modal,helper])box.onclick=e=>{if(e.target===box){let r=box.get
 function story(){location.hash='history'}
 function about(){openBox('资料与说明',`<p>本作品为非遗体验概念原型。首页和工序配图由 AI 生成，三种题材为教学示意，并非馆藏实物。五步体验简化了选泥、制坯、干燥及施彩等实际工序，时间经过压缩。</p><p>泥师傅将泥坯与程序生成的三维教学轮廓进行局部比对，并结合本地规则给出提示。作品保存在当前浏览器，不上传服务器。</p><h3>延伸阅读 · 中国非物质文化遗产网</h3><p><a target="_blank" rel="noopener" href="https://www.ihchina.cn/project_details/14039.html">泥塑（天津泥人张） ↗</a></p><p><a target="_blank" rel="noopener" href="https://www.ihchina.cn/project_details/29506.html">《非遗里的中国》天津篇 ↗</a></p>`)}
 function guide(){clay.guide()}
-function start(i=0,theme=0){clay.open(0,theme)}
+function start(i=0,theme=0){shapeStory(theme)}
 function gallery(){clay.gallery()}
 function answer(q){
  const extra=teach(q);if(extra)return extra

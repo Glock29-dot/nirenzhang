@@ -1,0 +1,40 @@
+.shapeRead{display:grid;grid-template-columns: .92fr 1.08fr;gap:32px;margin:22px 0;align-items:stretch}
+.shapeRead .figure{position:relative;height:auto;min-height:350px;aspect-ratio:auto;background-position:84% center;background-size:auto 100%;border-radius:14px}
+.shapeRead .figure small{position:absolute;left:16px;bottom:12px;color:white;text-shadow:0 1px 5px #000}
+.shapeNotes{padding:12px 0}.shapeNotes h3{font-size:clamp(24px,2.2vw,36px);margin:10px 0}.shapeNotes small{color:#9b3721;font-weight:600}
+.shapeNotes dl{display:grid;grid-template-columns:28px auto;gap:13px 9px;margin:20px 0 26px;padding:19px 0;border-block:1px solid #d5c6b3;line-height:1.65}
+.shapeNotes dt{font-weight:bold;color:#a1341b}.shapeNotes dd{margin:0}.shapeNotes .row{gap:10px;flex-wrap:wrap}
+.shapeNotes .primary,.shapeNotes .chip{font-size:15px;padding:12px 17px;margin:0}.shapeNotes #another{color:#804826;font-size:14px;padding:10px 3px}
+.clue{font-size:14px;color:#8d412b;background:#f3e6d5;padding:9px 14px;margin-top:9px}
+@media(max-width:830px){.shapeRead{grid-template-columns:1fr;gap:5px;margin:8px 0}.shapeRead .figure{min-height:0;height:clamp(148px,24dvh,250px);background-position:74% 40%;background-size:cover}.shapeNotes dl{padding:10px 0;margin:10px 0;gap:6px;font-size:14px}.shapeNotes p{margin:6px 0;font-size:15px}.shapeNotes h3{margin:6px 0}.shapeNotes .primary,.shapeNotes .chip{padding:10px 12px;font-size:14px}}
+.shapeRead .figure{float:none;margin:0;width:100%}
+#bench{padding:42px 0 52px;scroll-margin-top:96px}
+#bench .heading{margin-bottom:22px}
+.practiceStage{background:#27211c;border-radius:14px;display:grid;grid-template-columns:43% 57%;overflow:hidden;color:#f4eadc}
+.sculptLook{position:relative;display:flex;justify-content:flex-end;align-items:flex-start;flex-direction:column;isolation:isolate;padding:38px;background:#332f2b}
+.sculptLook img{position:absolute;z-index:-2;width:100%;height:100%;object-fit:contain;inset:0}
+.sculptLook:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 56%,#18130f66 69%,#15110ecf)}
+.sculptLook small{position:absolute;top:30px;color:#f0ca9a;letter-spacing:2px}
+.sculptLook h3{color:#fff6e1;font:clamp(32px,3.25vw,58px)/1.25 brush,serif;margin:0}
+.sculptLook p,.practiceRight p{margin:6px 0 0;line-height:1.7;font-size:15px;color:#ebdbcb}
+.practiceRight{padding:34px 40px}
+.practiceRank,.practiceExtra,.practiceGo{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.practiceRank,.practiceExtra{justify-content:space-between}
+.practiceRank strong{font:600 18px serif;color:#ffdfb1}.practiceRank button,.practiceGo button:not(.primary){color:#efc99b;font-size:14px}
+.practiceMeter{height:5px;background:#ffffff1a;border-radius:4px;margin-top:14px}.practiceMeter b{background:#efbd7e;height:100%;display:block;border-radius:4px}
+.practiceRight #unlockLine{color:#cbb9a7;font-size:14px}.practiceRight label{display:block;margin:22px 0 10px;letter-spacing:1px;font-weight:bold}
+#modelChoices,#toolChoices{display:flex;gap:8px;flex-wrap:wrap}
+.practiceStage [data-i]{font-size:14px;color:#f5e4ce;border:1px solid #f4dbc042;padding:9px 13px;border-radius:6px}
+.practiceStage [data-i] small{margin-left:7px;color:#d8bd9d;font-size:12px}
+.practiceStage [data-i].notYet{color:#cebfb1;border-style:dashed}
+.practiceStage [aria-pressed=true]{background:#f4d7ae;color:#35231b;border-color:#ffd59c}
+.practiceStage [data-i]:hover{border-color:#ffdca7}
+#handHint{margin:16px 0 20px;color:#e7caa7;min-height:46px}
+.practiceGo .primary,#returnBench,#useKit{font-size:16px;padding:13px 23px;margin:0}
+.practiceExtra{font-size:15px;color:#725846;padding:14px 0}.practiceExtra p{margin:0}.practiceExtra button{color:#963720;font-weight:600}
+.learnPath,.skillLines{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.learnPath{border-block:1px solid #deccba;padding:19px 0;margin:15px 0}.learnPath p{font-size:14px;margin:4px 0!important}.learnPath h3{margin:7px 0}
+.learnPath small,.recordIntro b,.skillLines b{color:#a23a21}.recordIntro b{font-size:20px}.skillLines{gap:8px 28px}.skillLines span{display:flex;justify-content:space-between;border-bottom:1px solid #ede2d5;padding:4px 0;font-size:15px}
+#home~footer{clear:both}header nav{gap:clamp(10px,1.55vw,36px)}header nav>*{white-space:nowrap}
+@media(max-width:1090px){.practiceRight{padding:24px}.bar nav{gap:11px;font-size:14px}.bar .actions{gap:9px}}
+@media(max-width:850px){.practiceStage{grid-template-columns:1fr}.sculptLook{min-height:270px;padding:21px}.sculptLook small{top:16px}.practiceRight{padding:20px}.learnPath,.skillLines{gap:11px}.learnPath h3{font-size:18px}.learnPath p{font-size:13px}.practiceStage [data-i]{padding:8px 11px}.practiceExtra{gap:8px}#bench .heading span{display:none}.practiceStage p{font-size:14px}.bar nav{display:flex;justify-content:start;overflow-x:auto;scrollbar-width:none;gap:18px}.bar nav>*{flex:none}.skillLines{grid-template-columns:repeat(2,1fr)}#handHint{min-height:0}.practiceRank{gap:6px}.practiceRank strong{font-size:15px}#bench{scroll-margin-top:16px}}
